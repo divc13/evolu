@@ -154,6 +154,7 @@ export const createRelay =
     isOwnerAllowed,
     authorizedOwners,
     isOwnerWithinQuota,
+    isOwnerAllowedToWrite,
     revalidateConnection,
     pingInterval = "30s",
   }: NodeJsRelayConfig): Task<Relay, never, RelayDeps> =>
@@ -229,7 +230,10 @@ export const createRelay =
 
     const ownerSocketRelation = createRelation<OwnerId, WebSocket>();
 
-    const storage = createRelaySqliteStorage(deps)({ isOwnerWithinQuota });
+    const storage = createRelaySqliteStorage(deps)({
+      isOwnerWithinQuota,
+      ...(isOwnerAllowedToWrite === undefined ? {} : { isOwnerAllowedToWrite }),
+    });
     const relayRun = disposer.use(run.create({ storage }));
 
     // What each admitted connection may sync, captured once at handshake.
