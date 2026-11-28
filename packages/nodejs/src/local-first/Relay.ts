@@ -143,6 +143,7 @@ export const createRelay =
     isOwnerAllowed,
     authorizedOwners,
     isOwnerWithinQuota,
+    isOwnerAllowedToWrite,
     pingInterval = "30s",
   }: NodeJsRelayConfig): Task<Relay, never, RelayDeps> =>
   async (run) => {
@@ -217,7 +218,10 @@ export const createRelay =
 
     const ownerSocketRelation = createRelation<OwnerId, WebSocket>();
 
-    const storage = createRelaySqliteStorage(deps)({ isOwnerWithinQuota });
+    const storage = createRelaySqliteStorage(deps)({
+      isOwnerWithinQuota,
+      ...(isOwnerAllowedToWrite === undefined ? {} : { isOwnerAllowedToWrite }),
+    });
     const relayRun = disposer.use(run.create({ storage }));
 
     /**
